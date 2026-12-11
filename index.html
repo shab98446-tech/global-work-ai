@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Online Work Finder & AI Delivery Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/20">
+          <i data-lucide="globe" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-white truncate">Global WorkFlow AI</h1>
+          <p class="text-[11px] text-slate-400 truncate">Multi-Country Online Work Finder & AI Delivery</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-api-modal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="api-status-label">API Key</span>
+        </button>
+        <button id="btn-add-lead" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Add Job</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto scrollbar-thin pb-2">
+      <button type="button" data-tab="finder" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <span>Global Work</span>
+        <span id="badge-jobs" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-white/20">0</span>
+      </button>
+      <button type="button" data-tab="studio" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>AI Work Studio</span>
+      </button>
+      <button type="button" data-tab="tracker" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>My Tracker</span>
+        <span id="badge-saved" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-200">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- TAB 1: FIND WORK -->
+    <section id="tab-finder" class="space-y-4">
+      <!-- Search, Country Filter & Live Fetch Bar -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Search work: script, writing, social media, data, web..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <select id="country-filter" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="All">All Countries</option>
+            <option value="Worldwide">Worldwide</option>
+            <option value="USA">USA</option>
+            <option value="UK">UK</option>
+            <option value="Europe">Europe</option>
+            <option value="India">India</option>
+            <option value="UAE">UAE / Middle East</option>
+            <option value="Canada & AU">Canada & Australia</option>
+          </select>
+          <button id="btn-fetch-live" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition shrink-0">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>Fetch Global Jobs</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="category-pills" class="flex flex-wrap gap-1.5">
+            <button type="button" data-cat="All" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-indigo-600 text-white">All</button>
+            <button type="button" data-cat="Content & Scripts" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Content & Scripts</button>
+            <button type="button" data-cat="Social Media" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Social Media</button>
+            <button type="button" data-cat="Web & Tech" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Web & Tech</button>
+            <button type="button" data-cat="Data & VA" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Data & VA</button>
+          </div>
+          <span id="feed-status" class="text-[11px] text-slate-400">Multi-country leads ready • Tap Fetch Global Jobs for live feeds</span>
+        </div>
+      </div>
+
+      <!-- Jobs Grid + Proposal Drawer -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div id="jobs-list" class="lg:col-span-7 space-y-3"></div>
+
+        <!-- Proposal Panel -->
+        <aside class="lg:col-span-5 glass-card rounded-2xl p-4 space-y-3 lg:sticky lg:top-32">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="send" class="w-4 h-4 text-indigo-400"></i>
+              <span>AI Proposal Writer</span>
+            </h2>
+            <select id="proposal-lang" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none">
+              <option value="English">English Pitch</option>
+              <option value="Hinglish">Hindi / Hinglish Pitch</option>
+            </select>
+          </div>
+
+          <div id="selected-job-box" class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-xs text-slate-300">
+            Select any job from the list to write a winning client pitch.
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-gen-proposal" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>Generate Proposal</span>
+            </button>
+            <button id="btn-send-to-studio" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 text-emerald-300 text-xs font-semibold transition">
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              <span>Do Work</span>
+            </button>
+          </div>
+
+          <textarea id="proposal-output" rows="8" placeholder="Your client proposal will appear here..." class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-500 scrollbar-thin"></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-copy-proposal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Pitch</span>
+            </button>
+            <button id="btn-mark-applied" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/40 hover:bg-indigo-500/30 text-xs font-medium text-indigo-300 transition">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span>Mark Applied</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: AI WORK STUDIO -->
+    <section id="tab-studio" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 space-y-3.5">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+            <span>Client Work Setup</span>
+          </h2>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Work Type</label>
+            <select id="studio-type" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="YouTube Script">YouTube Video / Shorts Script</option>
+              <option value="Blog Article">SEO Blog Article</option>
+              <option value="Social Media Pack">Social Media 5-Post Pack (IG/FB)</option>
+              <option value="Product Description">E-Commerce Product Description</option>
+              <option value="HTML Landing Page">Simple HTML Landing Page</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Client Brief / Topic</label>
+            <textarea id="studio-brief" rows="4" placeholder="Paste client requirement or topic here (e.g., 60-sec Hindi script on Top 5 AI tools for students)..." class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Language</label>
+              <select id="studio-lang" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
+                <option value="Hindi">Hindi (Devanagari)</option>
+                <option value="Hinglish">Hinglish</option>
+                <option value="English">English</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Tone</label>
+              <select id="studio-tone" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white">
+                <option value="Engaging">Engaging & Viral</option>
+                <option value="Professional">Professional</option>
+                <option value="Sales">Persuasive / Sales</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-generate-work" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-semibold transition">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>Generate Client Deliverable</span>
+          </button>
+          <p class="text-[11px] text-slate-400">Tip: Add your free Gemini API Key (top right) for full custom AI writing. Without a key, a structured starter draft is generated.</p>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 space-y-3 flex flex-col">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white">Deliverable Draft</h2>
+            <div class="flex gap-2">
+              <button id="btn-copy-work" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+              <button id="btn-download-work" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Save .txt</span>
+              </button>
+            </div>
+          </div>
+          <textarea id="studio-output" rows="15" placeholder="Your finished deliverable will appear here ready to edit and send to your client..." class="w-full flex-1 rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-emerald-500 scrollbar-thin"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MY TRACKER -->
+    <section id="tab-tracker" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Saved Leads</p>
+          <p id="stat-saved" class="text-2xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Applied</p>
+          <p id="stat-applied" class="text-2xl font-bold text-indigo-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Delivered</p>
+          <p id="stat-delivered" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Est. Earnings</p>
+          <p id="stat-earnings" class="text-2xl font-bold text-amber-400 mt-1">₹0</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Tracked Applications & Client Work</h2>
+        <div id="tracker-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Key Modal -->
+  <div id="modal-api" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Gemini API Key (Optional)</h3>
+        <button id="btn-close-api" type="button" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Paste your free Google AI Studio Gemini API Key to generate live custom proposals and client deliverables. Stored only in your browser.
+      </p>
+      <input id="input-api-key" type="password" placeholder="AIza..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-clear-api" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Clear</button>
+        <button id="btn-save-api" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Job Modal -->
+  <div id="modal-add-job" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Add Online Work Lead</h3>
+        <button id="btn-close-add" type="button" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <input id="new-job-title" type="text" placeholder="Job Title (e.g. Hindi YouTube Scriptwriter)" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="new-job-client" type="text" placeholder="Client / Source" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        <input id="new-job-pay" type="number" min="0" placeholder="Pay in ₹ (e.g. 1500)" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="new-job-cat" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white">
+          <option value="Content & Scripts">Content & Scripts</option>
+          <option value="Social Media">Social Media</option>
+          <option value="Web & Tech">Web & Tech</option>
+          <option value="Data & VA">Data & VA</option>
+        </select>
+        <select id="new-job-country" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white">
+          <option value="Worldwide">Worldwide</option>
+          <option value="India">India</option>
+          <option value="USA">USA</option>
+          <option value="UK">UK</option>
+          <option value="Europe">Europe</option>
+          <option value="UAE">UAE</option>
+          <option value="Canada & AU">Canada & AU</option>
+        </select>
+      </div>
+      <textarea id="new-job-desc" rows="3" placeholder="Short description of what the client needs..." class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-white"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btn-save-job" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Save Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-medium text-white shadow-xl"></div>
+
+  <script>
+    const DEFAULT_JOBS = [
+      {
+        id: 'lead-1',
+        title: 'Hindi YouTube Shorts Scriptwriter (Facts & AI)',
+        client: 'Creator Media',
+        country: 'India',
+        category: 'Content & Scripts',
+        budgetInr: 1500,
+        budgetText: '₹1,500 / 5 scripts',
+        source: 'Sample Lead',
+        url: '',
+        description: 'Need punchy 45-60 second Hindi scripts with strong 3-second hooks for daily YouTube Shorts.',
+        saved: true,
+        status: 'New'
+      },
+      {
+        id: 'lead-2',
+        title: 'Social Media Captions & Reels Hook Writer',
+        client: 'London E-Com Studio',
+        country: 'UK',
+        category: 'Social Media',
+        budgetInr: 4500,
+        budgetText: '$50 / week (~₹4,500)',
+        source: 'Sample Lead',
+        url: '',
+        description: 'Looking for 12 engaging captions, hashtags, and short video hooks for Instagram & Facebook pages.',
+        saved: false,
+        status: 'New'
+      },
+      {
+        id: 'lead-3',
+        title: 'E-Commerce Product Descriptions (25 Items)',
+        client: 'Austin Home Goods',
+        country: 'USA',
+        category: 'Content & Scripts',
+        budgetInr: 5500,
+        budgetText: '$60 fixed (~₹5,500)',
+        source: 'Sample Lead',
+        url: '',
+        description: 'Write clear, persuasive bullet points and SEO titles for 25 modular home & office products.',
+        saved: false,
+        status: 'New'
+      },
+      {
+        id: 'lead-4',
+        title: 'Simple 1-Page Business Landing Website (HTML)',
+        client: 'Dubai Realty Consultants',
+        country: 'UAE',
+        category: 'Web & Tech',
+        budgetInr: 7000,
+        budgetText: '$75 fixed (~₹7,000)',
+        source: 'Sample Lead',
+        url: '',
+        description: 'Build a clean mobile-friendly landing page with property highlights, inquiry form, and WhatsApp button.',
+        saved: false,
+        status: 'New'
+      },
+      {
+        id: 'lead-5',
+        title: 'Remote Research & Email Outreach Assistant',
+        client: 'Berlin Growth Agency',
+        country: 'Europe',
+        category: 'Data & VA',
+        budgetInr: 6500,
+        budgetText: '€70 / project (~₹6,500)',
+        source: 'Sample Lead',
+        url: '',
+        description: 'Compile a clean list of 50 online businesses and draft personalized outreach emails.',
+        saved: false,
+        status: 'New'
+      },
+      {
+        id: 'lead-6',
+        title: 'AI Video Script & SEO Description Assistant',
+        client: 'Toronto Tech Channel',
+        country: 'Canada & AU',
+        category: 'Content & Scripts',
+        budgetInr: 4200,
+        budgetText: '$45 / video (~₹4,200)',
+        source: 'Sample Lead',
+        url: '',
+        description: 'Draft 5-minute tech explainer scripts, YouTube titles, and keyword-rich descriptions remotely.',
+        saved: false,
+        status: 'New'
+      }
+    ];
+
+    let state = {
+      jobs: [],
+      selectedJobId: 'lead-1',
+      activeTab: 'finder',
+      category: 'All',
+      country: 'All',
+      search: '',
+      apiKey: ''
+    };
+
+    function loadState() {
+      try {
+        const savedJobs = localStorage.getItem('wf_jobs_v2');
+        state.jobs = savedJobs ? JSON.parse(savedJobs) : [...DEFAULT_JOBS];
+        state.apiKey = localStorage.getItem('wf_gemini_key_v1') || '';
+      } catch (e) {
+        state.jobs = [...DEFAULT_JOBS];
+        state.apiKey = '';
+      }
+      if (state.jobs.length && !state.jobs.find(j => j.id === state.selectedJobId)) {
+        state.selectedJobId = state.jobs[0].id;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('wf_jobs_v2', JSON.stringify(state.jobs));
+        localStorage.setItem('wf_gemini_key_v1', state.apiKey);
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyText(text, label) {
+      if (!text.trim()) {
+        showToast('Nothing to copy yet.');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label + ' copied!')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label + ' copied!');
+      } catch (e) {
+        showToast('Copy failed. Please select text manually.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function mapCategory(rawCat) {
+      const s = (rawCat || '').toLowerCase();
+      if (s.includes('writ') || s.includes('content') || s.includes('copy') || s.includes('edit')) return 'Content & Scripts';
+      if (s.includes('market') || s.includes('social') || s.includes('media') || s.includes('seo')) return 'Social Media';
+      if (s.includes('dev') || s.includes('soft') || s.includes('web') || s.includes('design') || s.includes('ui')) return 'Web & Tech';
+      return 'Data & VA';
+    }
+
+    function mapCountry(rawLoc) {
+      const s = (rawLoc || '').toLowerCase();
+      if (!s || s.includes('anywhere') || s.includes('worldwide') || s.includes('global') || s.includes('remote')) return 'Worldwide';
+      if (s.includes('india')) return 'India';
+      if (s.includes('usa') || s.includes('united states') || s.includes('us ')) return 'USA';
+      if (s.includes('uk') || s.includes('united kingdom') || s.includes('london')) return 'UK';
+      if (s.includes('uae') || s.includes('dubai') || s.includes('middle east')) return 'UAE';
+      if (s.includes('canada') || s.includes('australia')) return 'Canada & AU';
+      if (s.includes('europe') || s.includes('germany') || s.includes('berlin') || s.includes('france') || s.includes('eu')) return 'Europe';
+      return 'Worldwide';
+    }
+
+    async function fetchLiveRemoteJobs() {
+      const btn = document.getElementById('btn-fetch-live');
+      const statusEl = document.getElementById('feed-status');
+      btn.disabled = true;
+      statusEl.textContent = 'Fetching live jobs from global feeds...';
+
+      const [remotiveRes, jobicyRes, arbeitnowRes] = await Promise.allSettled([
+        fetch('https://remotive.com/api/remote-jobs?limit=15').then(r => r.ok ? r.json() : Promise.reject()),
+        fetch('https://jobicy.com/api/v2/remote-jobs?count=15').then(r => r.ok ? r.json() : Promise.reject()),
+        fetch('https://www.arbeitnow.com/api/job-board-api').then(r => r.ok ? r.json() : Promise.reject())
+      ]);
+
+      const incoming = [];
+
+      if (remotiveRes.status === 'fulfilled' && Array.isArray(remotiveRes.value?.jobs)) {
+        remotiveRes.value.jobs.slice(0, 10).forEach(item => {
+          incoming.push({
+            id: 'remotive-' + item.id,
+            title: item.title || 'Remote Role',
+            client: item.company_name || 'Global Company',
+            country: mapCountry(item.candidate_required_location),
+            category: mapCategory(item.category),
+            budgetInr: 0,
+            budgetText: item.salary ? item.salary : 'Remote / Negotiable',
+            source: 'Remotive',
+            url: item.url || '',
+            description: (item.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) + '...',
+            saved: false,
+            status: 'New'
+          });
+        });
+      }
+
+      if (jobicyRes.status === 'fulfilled' && Array.isArray(jobicyRes.value?.jobs)) {
+        jobicyRes.value.jobs.slice(0, 10).forEach(item => {
+          incoming.push({
+            id: 'jobicy-' + item.id,
+            title: item.jobTitle || 'Global Remote Job',
+            client: item.companyName || 'Remote Team',
+            country: mapCountry(item.jobGeo),
+            category: mapCategory(Array.isArray(item.jobIndustry) ? item.jobIndustry.join(' ') : item.jobIndustry),
+            budgetInr: 0,
+            budgetText: item.annualSalaryMin ? `$${item.annualSalaryMin}+ / yr` : 'Remote / Global',
+            source: 'Jobicy',
+            url: item.url || '',
+            description: (item.jobExcerpt || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) + '...',
+            saved: false,
+            status: 'New'
+          });
+        });
+      }
+
+      if (arbeitnowRes.status === 'fulfilled' && Array.isArray(arbeitnowRes.value?.data)) {
+        arbeitnowRes.value.data.slice(0, 10).forEach(item => {
+          incoming.push({
+            id: 'arbeit-' + (item.slug || Math.random()),
+            title: item.title || 'Europe / Remote Role',
+            client: item.company_name || 'European Company',
+            country: item.remote ? 'Europe' : mapCountry(item.location),
+            category: mapCategory(Array.isArray(item.tags) ? item.tags.join(' ') : ''),
+            budgetInr: 0,
+            budgetText: 'EUR / Remote',
+            source: 'Arbeitnow',
+            url: item.url || '',
+            description: (item.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) + '...',
+            saved: false,
+            status: 'New'
+          });
+        });
+      }
+
+      const existingIds = new Set(state.jobs.map(j => j.id));
+      let added = 0;
+      incoming.forEach(job => {
+        if (!existingIds.has(job.id)) {
+          state.jobs.unshift(job);
+          added++;
+        }
+      });
+
+      if (incoming.length > 0) {
+        saveState();
+        renderAll();
+        statusEl.textContent = `Global feeds updated (${added} new jobs loaded)`;
+        showToast(`Loaded ${added} new jobs from global feeds!`);
+      } else {
+        statusEl.textContent = 'Live feeds unavailable right now; showing curated multi-country leads';
+        showToast('Could not reach live feeds right now.');
+      }
+      btn.disabled = false;
+    }
+
+    async function callGemini(prompt) {
+      if (!state.apiKey) return null;
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(state.apiKey);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+      if (!res.ok) throw new Error('Gemini API error: ' + res.status);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    async function generateProposal() {
+      const job = state.jobs.find(j => j.id === state.selectedJobId);
+      if (!job) {
+        showToast('Please select a job first.');
+        return;
+      }
+      const lang = document.getElementById('proposal-lang').value;
+      const out = document.getElementById('proposal-output');
+      const btn = document.getElementById('btn-gen-proposal');
+
+      if (state.apiKey) {
+        btn.disabled = true;
+        out.value = 'Generating tailored proposal with Gemini...';
+        try {
+          const prompt = `Write a short, confident, high-converting freelance proposal in ${lang} for this online job:\nTitle: ${job.title}\nClient: ${job.client} (${job.country})\nDetails: ${job.description}\nKeep it under 130 words, practical, no fluff, and include a clear call to action.`;
+          const reply = await callGemini(prompt);
+          out.value = reply || buildTemplateProposal(job, lang);
+          showToast('Proposal generated!');
+        } catch (e) {
+          out.value = buildTemplateProposal(job, lang);
+          showToast('API error — used smart template instead.');
+        } finally {
+          btn.disabled = false;
+        }
+      } else {
+        out.value = buildTemplateProposal(job, lang);
+        showToast('Proposal template ready!');
+      }
+    }
+
+    function buildTemplateProposal(job, lang) {
+      if (lang === 'Hinglish') {
+        return `Namaste ${job.client},\n\nMaine aapki "${job.title}" (${job.country}) ki requirement dekhi. Main ye kaam fast turnaround aur clean quality ke saath 100% online deliver kar sakta hoon.\n\nAapko milega:\n- ${job.description.slice(0, 90)}\n- Time par delivery aur 1 free revision\n\nAgar aap chahein to main aapko abhi ek chhota free sample bhej sakta hoon. Bataiye kab start karein?`;
+      }
+      return `Hi ${job.client},\n\nI saw your posting for "${job.title}" (${job.country}) and can deliver this cleanly and on schedule.\n\nHere is how I can help:\n- ${job.description.slice(0, 100)}\n- Fast turnaround with 1 revision included\n\nI can share a quick sample tailored to your project right away. Would you like me to get started?`;
+    }
+
+    async function generateStudioWork() {
+      const type = document.getElementById('studio-type').value;
+      const brief = document.getElementById('studio-brief').value.trim();
+      const lang = document.getElementById('studio-lang').value;
+      const tone = document.getElementById('studio-tone').value;
+      const out = document.getElementById('studio-output');
+      const btn = document.getElementById('btn-generate-work');
+
+      if (!brief) {
+        showToast('Please enter a client brief or topic.');
+        return;
+      }
+
+      if (state.apiKey) {
+        btn.disabled = true;
+        out.value = 'Generating client deliverable with Gemini...';
+        try {
+          const prompt = `Create a complete, ready-to-deliver ${type} in ${lang} with a ${tone} tone.\nClient Brief: ${brief}\nFormat cleanly with headings or sections so it can be delivered to a client after a quick review.`;
+          const reply = await callGemini(prompt);
+          out.value = reply || buildTemplateWork(type, brief, lang, tone);
+          showToast('Deliverable generated!');
+        } catch (e) {
+          out.value = buildTemplateWork(type, brief, lang, tone);
+          showToast('API error — used structured draft.');
+        } finally {
+          btn.disabled = false;
+        }
+      } else {
+        out.value = buildTemplateWork(type, brief, lang, tone);
+        showToast('Starter draft generated!');
+      }
+    }
+
+    function buildTemplateWork(type, brief, lang, tone) {
+      return `[${type} | Language: ${lang} | Tone: ${tone}]\nTopic/Brief: ${brief}\n\n1. Hook / Opening:\n- Start with a direct question or bold benefit related to "${brief}".\n\n2. Main Deliverable Body:\n- Point 1: Core insight / feature explained simply.\n- Point 2: Practical example your audience can relate to.\n- Point 3: Clear takeaway or solution.\n\n3. Call To Action (CTA):\n- Invite the audience to comment, message, or click the link.\n\n(Add your Gemini API Key in the top-right "API Key" button to auto-write the complete final draft!)`;
+    }
+
+    function renderJobs() {
+      const container = document.getElementById('jobs-list');
+      const filtered = state.jobs.filter(job => {
+        const catOk = state.category === 'All' || job.category === state.category;
+        const countryOk = state.country === 'All' || job.country === state.country;
+        const q = state.search.toLowerCase();
+        const searchOk = !q || job.title.toLowerCase().includes(q) || job.description.toLowerCase().includes(q) || job.client.toLowerCase().includes(q) || (job.country || '').toLowerCase().includes(q);
+        return catOk && countryOk && searchOk;
+      });
+
+      document.getElementById('badge-jobs').textContent = filtered.length;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">No matching jobs in this country/filter. Try "All Countries" or fetch live global jobs.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(job => {
+        const isSelected = job.id === state.selectedJobId;
+        return `
+          <div data-job-id="${escapeHtml(job.id)}" class="job-card glass-card rounded-2xl p-4 cursor-pointer transition ${isSelected ? 'ring-2 ring-indigo-500 bg-slate-900' : 'hover:border-slate-600'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">${escapeHtml(job.country || 'Worldwide')}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300">${escapeHtml(job.category)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300">${escapeHtml(job.source)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${job.status === 'Delivered' ? 'bg-emerald-500/20 text-emerald-300' : job.status === 'Applied' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'}">${escapeHtml(job.status)}</span>
+                </div>
+                <h3 class="text-sm font-bold text-white">${escapeHtml(job.title)}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(job.client)} • <span class="text-emerald-400 font-medium">${escapeHtml(job.budgetText)}</span></p>
+              </div>
+              <button type="button" data-action="toggle-save" data-id="${escapeHtml(job.id)}" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 shrink-0" title="Save lead">
+                <i data-lucide="bookmark" class="w-4 h-4 ${job.saved ? 'text-amber-400 fill-amber-400' : ''}"></i>
+              </button>
+            </div>
+            <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">${escapeHtml(job.description)}</p>
+            ${job.url ? `<div class="mt-2.5"><a href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-400 hover:text-indigo-300">Open Original Posting <i data-lucide="external-link" class="w-3 h-3"></i></a></div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const selected = state.jobs.find(j => j.id === state.selectedJobId);
+      const selBox = document.getElementById('selected-job-box');
+      if (selected) {
+        selBox.innerHTML = `<div class="font-semibold text-white">${escapeHtml(selected.title)}</div><div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(selected.country || 'Worldwide')} • ${escapeHtml(selected.client)} • ${escapeHtml(selected.budgetText)}</div>`;
+      } else {
+        selBox.textContent = 'Select any job from the list to write a winning client pitch.';
+      }
+    }
+
+    function renderTracker() {
+      const tracked = state.jobs.filter(j => j.saved || j.status !== 'New');
+      const applied = state.jobs.filter(j => j.status === 'Applied').length;
+      const delivered = state.jobs.filter(j => j.status === 'Delivered');
+      const earnings = delivered.reduce((sum, j) => sum + (Number(j.budgetInr) || 0), 0);
+
+      document.getElementById('badge-saved').textContent = tracked.length;
+      document.getElementById('stat-saved').textContent = tracked.length;
+      document.getElementById('stat-applied').textContent = applied;
+      document.getElementById('stat-delivered').textContent = delivered.length;
+      document.getElementById('stat-earnings').textContent = '₹' + earnings.toLocaleString('en-IN');
+
+      const list = document.getElementById('tracker-list');
+      if (!tracked.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400">Bookmark jobs or mark them Applied to track your online work here.</p>`;
+        return;
+      }
+
+      list.innerHTML = tracked.map(job => `
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="text-sm font-semibold text-white">${escapeHtml(job.title)}</div>
+            <div class="text-xs text-slate-400">${escapeHtml(job.country || 'Worldwide')} • ${escapeHtml(job.client)} • ${escapeHtml(job.budgetText)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select data-action="change-status" data-id="${escapeHtml(job.id)}" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+              <option value="New" ${job.status === 'New' ? 'selected' : ''}>New</option>
+              <option value="Applied" ${job.status === 'Applied' ? 'selected' : ''}>Applied</option>
+              <option value="In Progress" ${job.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Delivered" ${job.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+            <button type="button" data-action="open-studio" data-id="${escapeHtml(job.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white">Work</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      document.getElementById('api-status-label').textContent = state.apiKey ? 'Key Saved' : 'API Key';
+      renderJobs();
+      renderTracker();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['finder', 'studio', 'tracker'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white'
+          : 'nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:bg-slate-800';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderJobs();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('country-filter').addEventListener('change', e => {
+        state.country = e.target.value;
+        renderJobs();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('category-pills').addEventListener('click', e => {
+        const btn = e.target.closest('.cat-pill');
+        if (!btn) return;
+        state.category = btn.dataset.cat;
+        document.querySelectorAll('.cat-pill').forEach(p => {
+          const active = p.dataset.cat === state.category;
+          p.className = active
+            ? 'cat-pill px-3 py-1 rounded-full text-xs font-medium bg-indigo-600 text-white'
+            : 'cat-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+        });
+        renderJobs();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('jobs-list').addEventListener('click', e => {
+        const saveBtn = e.target.closest('[data-action="toggle-save"]');
+        if (saveBtn) {
+          e.stopPropagation();
+          const job = state.jobs.find(j => j.id === saveBtn.dataset.id);
+          if (job) {
+            job.saved = !job.saved;
+            saveState();
+            renderAll();
+            showToast(job.saved ? 'Lead saved to Tracker!' : 'Removed from saved.');
+          }
+          return;
+        }
+        if (e.target.closest('a')) return;
+        const card = e.target.closest('.job-card');
+        if (card) {
+          state.selectedJobId = card.dataset.jobId;
+          renderJobs();
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      document.getElementById('tracker-list').addEventListener('change', e => {
+        const sel = e.target.closest('[data-action="change-status"]');
+        if (!sel) return;
+        const job = state.jobs.find(j => j.id === sel.dataset.id);
+        if (job) {
+          job.status = sel.value;
+          saveState();
+          renderAll();
+          showToast('Status updated to ' + job.status);
+        }
+      });
+
+      document.getElementById('tracker-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="open-studio"]');
+        if (!btn) return;
+        const job = state.jobs.find(j => j.id === btn.dataset.id);
+        if (job) {
+          document.getElementById('studio-brief').value = job.title + ' — ' + job.description;
+          switchTab('studio');
+        }
+      });
+
+      document.getElementById('btn-fetch-live').addEventListener('click', fetchLiveRemoteJobs);
+      document.getElementById('btn-gen-proposal').addEventListener('click', generateProposal);
+      document.getElementById('btn-copy-proposal').addEventListener('click', () => copyText(document.getElementById('proposal-output').value, 'Proposal'));
+
+      document.getElementById('btn-mark-applied').addEventListener('click', () => {
+        const job = state.jobs.find(j => j.id === state.selectedJobId);
+        if (job) {
+          job.status = 'Applied';
+          job.saved = true;
+          saveState();
+          renderAll();
+          showToast('Marked as Applied!');
+        }
+      });
+
+      document.getElementById('btn-send-to-studio').addEventListener('click', () => {
+        const job = state.jobs.find(j => j.id === state.selectedJobId);
+        if (job) {
+          document.getElementById('studio-brief').value = job.title + ' — ' + job.description;
+          switchTab('studio');
+        }
+      });
+
+      document.getElementById('btn-generate-work').addEventListener('click', generateStudioWork);
+      document.getElementById('btn-copy-work').addEventListener('click', () => copyText(document.getElementById('studio-output').value, 'Deliverable'));
+      document.getElementById('btn-download-work').addEventListener('click', () => {
+        const txt = document.getElementById('studio-output').value;
+        if (!txt.trim()) {
+          showToast('Generate a deliverable first.');
+          return;
+        }
+        const blob = new Blob([txt], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'client-deliverable.txt';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Downloaded client-deliverable.txt');
+      });
+
+      // API Key Modal
+      document.getElementById('btn-api-modal').addEventListener('click', () => {
+        document.getElementById('input-api-key').value = state.apiKey;
+        document.getElementById('modal-api').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-api').addEventListener('click', () => document.getElementById('modal-api').classList.add('hidden'));
+      document.getElementById('btn-save-api').addEventListener('click', () => {
+        state.apiKey = document.getElementById('input-api-key').value.trim();
+        saveState();
+        renderAll();
+        document.getElementById('modal-api').classList.add('hidden');
+        showToast(state.apiKey ? 'Gemini API Key saved!' : 'Key cleared.');
+      });
+      document.getElementById('btn-clear-api').addEventListener('click', () => {
+        state.apiKey = '';
+        document.getElementById('input-api-key').value = '';
+        saveState();
+        renderAll();
+        showToast('API Key cleared.');
+      });
+
+      // Add Job Modal
+      document.getElementById('btn-add-lead').addEventListener('click', () => document.getElementById('modal-add-job').classList.remove('hidden'));
+      document.getElementById('btn-close-add').addEventListener('click', () => document.getElementById('modal-add-job').classList.add('hidden'));
+      document.getElementById('btn-save-job').addEventListener('click', () => {
+        const title = document.getElementById('new-job-title').value.trim();
+        const client = document.getElementById('new-job-client').value.trim() || 'Direct Client';
+        const pay = Number(document.getElementById('new-job-pay').value) || 0;
+        const cat = document.getElementById('new-job-cat').value;
+        const country = document.getElementById('new-job-country').value;
+        const desc = document.getElementById('new-job-desc').value.trim() || 'Custom online freelance task.';
+        if (!title) {
+          showToast('Please enter a job title.');
+          return;
+        }
+        const newJob = {
+          id: 'custom-' + Date.now(),
+          title,
+          client,
+          country,
+          category: cat,
+          budgetInr: pay,
+          budgetText: pay ? '₹' + pay.toLocaleString('en-IN') : 'Negotiable',
+          source: 'Custom Lead',
+          url: '',
+          description: desc,
+          saved: true,
+          status: 'New'
+        };
+        state.jobs.unshift(newJob);
+        state.selectedJobId = newJob.id;
+        saveState();
+        renderAll();
+        document.getElementById('new-job-title').value = '';
+        document.getElementById('new-job-client').value = '';
+        document.getElementById('new-job-pay').value = '';
+        document.getElementById('new-job-desc').value = '';
+        document.getElementById('modal-add-job').classList.add('hidden');
+        showToast('Custom job added!');
+      });
+    });
+  </script>
+</body>
+</html>
